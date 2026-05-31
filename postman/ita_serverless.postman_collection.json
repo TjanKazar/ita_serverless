@@ -1,0 +1,245 @@
+{
+  "info": {
+    "name": "ita_serverless",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for local Supabase Edge Functions and Auth. Set collection variables before running."
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:54321" },
+    { "key": "anon_key", "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imprc25za2h6bmdwZWt3bG5peHFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMTc3OTksImV4cCI6MjA5NTc5Mzc5OX0.ZopgQcjlhTKAZIL6cLgd1TzQgf5G6cPQGVNE98Hj7pA" },
+    { "key": "service_role_key", "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imprc25za2h6bmdwZWt3bG5peHFlIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MDIxNzc5OSwiZXhwIjoyMDk1NzkzNzk5fQ.ubDe0Hcn8YsNkvLvUphzEvvEHvRZ_UsbPaDOCq-uYGI" },
+    { "key": "user_email", "value": "tjan.kazar@gmail.com" },
+    { "key": "user_password", "value": "1234" },
+    { "key": "user_jwt", "value": "" },
+    { "key": "user_id", "value": "" },
+    { "key": "ad_id", "value": "" },
+    { "key": "notification_id", "value": "" },
+    { "key": "integration_webhook_secret", "value": "4de8e9b7ff4e57acf7df05265fce17429d8d2700e0a3f8ef8c9f985567444b6f" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign up",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{anon_key}}" },
+              { "key": "Authorization", "value": "Bearer {{anon_key}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{base_url}}/auth/v1/signup", "host": ["{{base_url}}"], "path": ["auth", "v1", "signup"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.session && json.session.access_token) {",
+                  "  pm.collectionVariables.set('user_jwt', json.session.access_token);",
+                  "}",
+                  "if (json.user && json.user.id) {",
+                  "  pm.collectionVariables.set('user_id', json.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "apikey", "value": "{{anon_key}}" },
+              { "key": "Authorization", "value": "Bearer {{anon_key}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/v1/token?grant_type=password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "v1", "token"],
+              "query": [{ "key": "grant_type", "value": "password" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access_token) {",
+                  "  pm.collectionVariables.set('user_jwt', json.access_token);",
+                  "}",
+                  "if (json.user && json.user.id) {",
+                  "  pm.collectionVariables.set('user_id', json.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ads",
+      "item": [
+        {
+          "name": "Create ad",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{user_jwt}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{base_url}}/functions/v1/create-ad", "host": ["{{base_url}}"], "path": ["functions", "v1", "create-ad"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Used laptop\",\n  \"description\": \"Good condition, 16GB RAM\",\n  \"price\": 550,\n  \"currency\": \"EUR\",\n  \"category\": \"electronics\",\n  \"location\": \"Ljubljana\",\n  \"status\": \"published\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.collectionVariables.set('ad_id', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update ad",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{user_jwt}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{base_url}}/functions/v1/update-ad", "host": ["{{base_url}}"], "path": ["functions", "v1", "update-ad"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{ad_id}}\",\n  \"price\": 499,\n  \"status\": \"published\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete ad (archive)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{user_jwt}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/functions/v1/delete-ad?id={{ad_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["functions", "v1", "delete-ad"],
+              "query": [{ "key": "id", "value": "{{ad_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "List ads",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/functions/v1/list-ads?status=published&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["functions", "v1", "list-ads"],
+              "query": [
+                { "key": "status", "value": "published" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Track ad event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{base_url}}/functions/v1/track-ad-event", "host": ["{{base_url}}"], "path": ["functions", "v1", "track-ad-event"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ad_id\": \"{{ad_id}}\",\n  \"event_type\": \"view\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Integrations",
+      "item": [
+        {
+          "name": "Integration webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Webhook-Secret", "value": "{{integration_webhook_secret}}" }
+            ],
+            "url": { "raw": "{{base_url}}/functions/v1/integration-webhook", "host": ["{{base_url}}"], "path": ["functions", "v1", "integration-webhook"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source\": \"crm\",\n  \"event_type\": \"sync\",\n  \"payload\": {\n    \"external_id\": \"ext-123\",\n    \"action\": \"upsert\"\n  }\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Dispatch notification (manual)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{base_url}}/functions/v1/dispatch-notification", "host": ["{{base_url}}"], "path": ["functions", "v1", "dispatch-notification"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notification_id\": \"{{notification_id}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cron",
+      "item": [
+        {
+          "name": "Daily rollup",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{base_url}}/functions/v1/daily-rollup", "host": ["{{base_url}}"], "path": ["functions", "v1", "daily-rollup"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"day\": \"2026-05-30\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+alter database postgres set "app.settings.edge_url" to 'http://localhost:54321';
+alter database postgres set "app.settings.service_role_key" to 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imprc25za2h6bmdwZWt3bG5peHFlIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MDIxNzc5OSwiZXhwIjoyMDk1NzkzNzk5fQ.ubDe0Hcn8YsNkvLvUphzEvvEHvRZ_UsbPaDOCq-uYGI';
+select pg_reload_conf();
